@@ -1,0 +1,105 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.PUNTOSVERDES.IndexModel
+@{
+    ViewData["Title"] = "Puntos Verdes";
+}
+
+<div class="navbar-collapse collapse d-sm-inline-flex justify-content-between mb-3">
+    <ul class="navbar-nav flex-grow-1">
+        <li class="nav-item">
+            <a class="nav-link btn btn-primary text-white" asp-area="" asp-page="/PuntosVerdes/Create">
+                <i class="fas fa-plus"></i> Nuevo Punto Verde
+            </a>
+        </li>
+    </ul>
+</div>
+
+@if (Model.PuntosVerdes == null || !Model.PuntosVerdes.Any())
+{
+    <div class="alert alert-info">
+        <h3>No hay puntos verdes registrados</h3>
+        <p>Agregue puntos de reciclaje para que los usuarios puedan localizar dónde reciclar.</p>
+    </div>
+}
+else
+{
+    <h1>Red de Puntos Verdes</h1>
+    <p class="text-muted">Total de puntos verdes: @Model.PuntosVerdes.Count</p>
+
+    <div class="row">
+        @foreach (var punto in Model.PuntosVerdes)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-map-marker-alt"></i> @punto.Nombre
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong><i class="fas fa-home"></i> Dirección:</strong>
+                            <p class="text-muted mb-2">@punto.Direccion</p>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(punto.Horario))
+                        {
+                            <div class="mb-2">
+                                <strong><i class="fas fa-clock"></i> Horario:</strong>
+                                <span class="badge bg-info">@punto.Horario</span>
+                            </div>
+                        }
+
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="fas fa-globe"></i> Coordenadas: @punto.Latitud.ToString("F6"), @punto.Longitud.ToString("F6")
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <a class="btn btn-warning btn-sm" asp-page="/PuntosVerdes/Edit" asp-route-id="@punto.Id" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="https://www.google.com/maps?q=@punto.Latitud,@punto.Longitud"
+                               target="_blank"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-external-link-alt"></i> Maps
+                            </a>
+                            <button class="btn btn-outline-info btn-sm"
+                                    onclick="copyCoordinates(@punto.Latitud, @punto.Longitud)">
+                                <i class="fas fa-copy"></i> Coords
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}
+
+<script>
+    function copyCoordinates(lat, lng) {
+        const coords = `${lat}, ${lng}`;
+        navigator.clipboard.writeText(coords).then(() => {
+            alert('Coordenadas copiadas: ' + coords);
+        }).catch(() => {
+            alert('Error al copiar coordenadas');
+        });
+    }
+</script>

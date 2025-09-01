@@ -1,0 +1,127 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.PUNTOSVERDES.CreateModel
+@{
+    ViewData["Title"] = "Nuevo Punto Verde";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h2><i class="fas fa-map-marker-alt"></i> Agregar Nuevo Punto Verde</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="form-group mb-3">
+                        <label for="Nombre" class="form-label">Nombre del Punto Verde</label>
+                        <input asp-for="PuntoVerde.Nombre" class="form-control" placeholder="Ej: Centro Comercial Plaza, Mercado Central, etc." />
+                        <span asp-validation-for="PuntoVerde.Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="Direccion" class="form-label">Dirección</label>
+                        <textarea asp-for="PuntoVerde.Direccion" class="form-control" rows="2" placeholder="Dirección completa del punto de reciclaje"></textarea>
+                        <span asp-validation-for="PuntoVerde.Direccion" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Latitud" class="form-label">Latitud</label>
+                                <input asp-for="PuntoVerde.Latitud" class="form-control" step="any" placeholder="Ej: -21.5355" />
+                                <span asp-validation-for="PuntoVerde.Latitud" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Longitud" class="form-label">Longitud</label>
+                                <input asp-for="PuntoVerde.Longitud" class="form-control" step="any" placeholder="Ej: -64.7295" />
+                                <span asp-validation-for="PuntoVerde.Longitud" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="Horario" class="form-label">Horario de Atención</label>
+                        <input asp-for="PuntoVerde.Horario" class="form-control" placeholder="Ej: Lun-Vie 8:00-18:00" />
+                        <span asp-validation-for="PuntoVerde.Horario" class="text-danger"></span>
+                        <div class="form-text">Opcional: Especifique los horarios de atención</div>
+                    </div>
+
+                    <div class="form-group d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Crear Punto Verde
+                        </button>
+                        <a class="btn btn-secondary" asp-page="Index">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                        <button type="button" class="btn btn-info" onclick="obtenerUbicacion()">
+                            <i class="fas fa-crosshairs"></i> Obtener Ubicación Actual
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Ayuda con Coordenadas</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Para obtener las coordenadas exactas:</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-map"></i> Usa Google Maps</li>
+                    <li><i class="fas fa-mouse-pointer"></i> Haz clic derecho en la ubicación</li>
+                    <li><i class="fas fa-copy"></i> Selecciona "¿Qué hay aquí?"</li>
+                    <li><i class="fas fa-clipboard"></i> Copia las coordenadas</li>
+                </ul>
+                <hr>
+                <p class="text-muted"><strong>Ejemplo para Tarija:</strong></p>
+                <ul class="list-unstyled small">
+                    <li>Latitud: -21.5355</li>
+                    <li>Longitud: -64.7295</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6>Ubicación Actual</h6>
+            </div>
+            <div class="card-body">
+                <div id="ubicacion-info" class="text-muted">
+                    <small>Haga clic en "Obtener Ubicación Actual" para auto-completar las coordenadas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function obtenerUbicacion() {
+        if (navigator.geolocation) {
+            document.getElementById('ubicacion-info').innerHTML = '<small class="text-info">Obteniendo ubicación...</small>';
+
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+
+                document.getElementById('PuntoVerde_Latitud').value = lat.toFixed(6);
+                document.getElementById('PuntoVerde_Longitud').value = lng.toFixed(6);
+
+                document.getElementById('ubicacion-info').innerHTML =
+                    `<small class="text-success">✓ Ubicación obtenida:<br>Lat: ${lat.toFixed(6)}<br>Lng: ${lng.toFixed(6)}</small>`;
+            }, function(error) {
+                document.getElementById('ubicacion-info').innerHTML =
+                    '<small class="text-danger">Error al obtener ubicación. Use coordenadas manualmente.</small>';
+            });
+        } else {
+            alert('Geolocalización no soportada por este navegador');
+        }
+    }
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,113 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.BENEFICIOS.CanjesModel
+@{
+    ViewData["Title"] = $"Canjes de {Model.Usuario?.NombreCompleto ?? "Usuario"}";
+}
+
+@if (Model.Usuario != null)
+{
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h4><i class="fas fa-user-tag"></i> Historial de Canjes - @Model.Usuario.NombreCompleto</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> @Model.Usuario.Email</p>
+                            <p><strong>Teléfono:</strong> @Model.Usuario.Telefono</p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-end">
+                                <div class="bg-success text-white p-2 rounded d-inline-block">
+                                    <strong>@Model.Usuario.PuntosAcumulados puntos disponibles</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-grid gap-2">
+                <a href="/Beneficios/Canje" class="btn btn-success">
+                    <i class="fas fa-exchange-alt"></i> Nuevo Canje
+                </a>
+                <a href="/Usuarios/Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver a Usuarios
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Canjes?.Any() == true)
+{
+    <div class="card">
+        <div class="card-header">
+            <h5><i class="fas fa-gift"></i> Historial de Canjes (@Model.Canjes.Count canjes realizados)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                @foreach (var canje in Model.Canjes.OrderByDescending(c => c.FechaCanje))
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="card @(canje.Utilizado ? "border-secondary" : "border-success")">
+                            <div class="card-header @(canje.Utilizado ? "bg-secondary text-white" : "bg-success text-white")">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">Canje #@canje.Id</h6>
+                                    @if (canje.Utilizado)
+                                    {
+                                        <span class="badge bg-light text-dark">UTILIZADO</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">DISPONIBLE</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Fecha:</strong> @canje.FechaCanje.ToString("dd/MM/yyyy HH:mm")</p>
+                                <p><strong>Beneficio ID:</strong> @canje.Id_Beneficio</p>
+                                <p>
+                                    <strong>Puntos Utilizados:</strong>
+                                    <span class="badge bg-warning">@canje.PuntosUtilizados pts</span>
+                                </p>
+
+                                @if (!canje.Utilizado)
+                                {
+                                    <div class="alert alert-info mb-0">
+                                        <small><i class="fas fa-info-circle"></i> Este beneficio está disponible para usar</small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>Sin canjes realizados</h4>
+        <p>Este usuario aún no ha canjeado ningún beneficio.</p>
+        <div class="d-flex gap-2">
+            <a href="/Beneficios/Index" class="btn btn-primary">
+                <i class="fas fa-eye"></i> Ver Beneficios Disponibles
+            </a>
+            <a href="/Beneficios/Canje" class="btn btn-success">
+                <i class="fas fa-exchange-alt"></i> Realizar Canje
+            </a>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}

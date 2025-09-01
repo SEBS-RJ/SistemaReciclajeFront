@@ -1,0 +1,111 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.REGISTRORECICLAJE.UsuarioModel
+@{
+    ViewData["Title"] = $"Registros de {Model.Usuario?.NombreCompleto ?? "Usuario"}";
+}
+
+@if (Model.Usuario != null)
+{
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-user"></i> @Model.Usuario.NombreCompleto</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Email:</strong> @Model.Usuario.Email</p>
+                            <p><strong>Teléfono:</strong> @Model.Usuario.Telefono</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Dirección:</strong> @Model.Usuario.Direccion</p>
+                            <p><strong>Registro:</strong> @Model.Usuario.FechaRegistro.ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-success text-white p-3 rounded">
+                                <h3>@Model.Usuario.PuntosAcumulados</h3>
+                                <p class="mb-0">Puntos Acumulados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-grid gap-2">
+                <a href="/Beneficios/Canje?usuarioId=@Model.Usuario.Id" class="btn btn-success">
+                    <i class="fas fa-gift"></i> Canjear Beneficios
+                </a>
+                <a href="/RegistroReciclaje/Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Registro
+                </a>
+                <a href="/Usuarios/Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver a Usuarios
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Registros?.Any() == true)
+{
+    <div class="card">
+        <div class="card-header">
+            <h5><i class="fas fa-recycle"></i> Historial de Reciclaje (@Model.Registros.Count registros)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Material</th>
+                            <th>Cantidad (Kg)</th>
+                            <th>Punto Verde</th>
+                            <th>Puntos Obtenidos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var registro in Model.Registros.OrderByDescending(r => r.Fecha))
+                        {
+                            <tr>
+                                <td>@registro.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @* Como los objetos relacionados vienen como JsonIgnore, mostraremos solo IDs *@
+                                    <span class="badge bg-info">ID: @registro.Id_Material</span>
+                                </td>
+                                <td>
+                                    <strong>@registro.CantidadKg kg</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">ID: @registro.Id_PuntoVerde</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning">@registro.PuntosObtenidos pts</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>Sin registros de reciclaje</h4>
+        <p>Este usuario aún no ha registrado ninguna actividad de reciclaje.</p>
+        <a href="/RegistroReciclaje/Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Crear Primer Registro
+        </a>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}

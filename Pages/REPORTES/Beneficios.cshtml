@@ -1,0 +1,341 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.REPORTES.BeneficiosModel
+@{
+    ViewData["Title"] = "Reporte de Canjes de Beneficios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-area"></i> Canjes de Beneficios</h1>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+        <a href="/" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<!-- Resumen Global -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <i class="fas fa-gift fa-3x text-primary mb-2"></i>
+                <h3>@Model.TotalBeneficios</h3>
+                <p class="card-text">Beneficios Disponibles</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <i class="fas fa-exchange-alt fa-3x text-success mb-2"></i>
+                <h3>@Model.TotalCanjes</h3>
+                <p class="card-text">Total Canjes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <i class="fas fa-coins fa-3x text-warning mb-2"></i>
+                <h3>@Model.TotalPuntosCanjeados.ToString("N0")</h3>
+                <p class="card-text">Puntos Canjeados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-info mb-2"></i>
+                <h3>@Model.UsuariosQueHanCanjeado</h3>
+                <p class="card-text">Usuarios Activos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.EstadisticasPorBeneficio?.Any() == true)
+{
+    <!-- Tabla Detallada de Beneficios -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5><i class="fas fa-table"></i> Estadísticas por Beneficio</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Beneficio</th>
+                            <th>Tipo</th>
+                            <th>Costo (pts)</th>
+                            <th>Total Canjes</th>
+                            <th>Utilizados</th>
+                            <th>Pendientes</th>
+                            <th>Usuarios</th>
+                            <th>Puntos Usados</th>
+                            <th>Popularidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var stat in Model.EstadisticasPorBeneficio.Values.OrderByDescending(s => s.TotalCanjes))
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@stat.Beneficio?.Nombre</strong>
+                                    @if (!string.IsNullOrEmpty(stat.Beneficio?.Descripcion))
+                                    {
+                                        <br>
+                            
+                                        <small class="text-muted">@stat.Beneficio.Descripcion</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(stat.Beneficio?.TipoBeneficio))
+                                    {
+                                        <span class="badge bg-secondary">@stat.Beneficio.TipoBeneficio</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Sin tipo</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@stat.Beneficio?.PuntosRequeridos pts</span>
+                                </td>
+                                <td>
+                                    <strong>@stat.TotalCanjes</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">@stat.CanjesUtilizados</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">@stat.CanjesPendientes</span>
+                                </td>
+                                <td>@stat.UsuariosUnicos</td>
+                                <td>
+                                    <strong>@stat.TotalPuntosUsados.ToString("N0")</strong>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px; min-width: 80px;">
+                                        <div class="progress-bar bg-primary"
+                                             style="width: @stat.PopularidadPorcentaje.ToString("F1")%"
+                                             data-bs-toggle="tooltip"
+                                             title="@stat.PopularidadPorcentaje.ToString("F1")% del total">
+                                            @stat.PopularidadPorcentaje.ToString("F1")%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Análisis Visual -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-bar"></i> Popularidad de Beneficios</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var stat in Model.EstadisticasPorBeneficio.Values.OrderByDescending(s => s.TotalCanjes).Take(8))
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@stat.Beneficio?.Nombre</strong>
+                                    <span class="badge bg-info ms-2">@stat.Beneficio?.PuntosRequeridos pts</span>
+                                </div>
+                                <div>
+                                    <span class="badge bg-success">@stat.TotalCanjes canjes</span>
+                                    <span class="badge bg-secondary ms-1">@stat.UsuariosUnicos usuarios</span>
+                                </div>
+                            </div>
+                            <div class="progress mt-1" style="height: 25px;">
+                                <div class="progress-bar bg-gradient-primary"
+                                     style="width: @stat.PopularidadPorcentaje.ToString("F1")%">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Beneficios Más Populares -->
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-fire"></i> Top 5 Más Canjeados</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        int posicion = 1;
+                    }
+                    @foreach (var stat in Model.EstadisticasPorBeneficio.Values.OrderByDescending(s => s.TotalCanjes).Take(5))
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <div>
+                                @if (posicion == 1)
+                                {
+                                    <i class="fas fa-trophy text-warning me-1"></i>
+                                }
+                                else if (posicion == 2)
+                                {
+                                    <i class="fas fa-medal text-secondary me-1"></i>
+                                }
+                                else if (posicion == 3)
+                                {
+                                    <i class="fas fa-award text-info me-1"></i>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark me-1">@posicion</span>
+                                }
+                                <strong>@stat.Beneficio?.Nombre</strong>
+                                <br><small class="text-muted">@stat.Beneficio?.PuntosRequeridos pts - @stat.Beneficio?.TipoBeneficio</small>
+                            </div>
+                            <div class="text-end">
+                                <strong>@stat.TotalCanjes</strong>
+                                <br><small class="text-success">@stat.UsuariosUnicos usuarios</small>
+                            </div>
+                        </div>
+                        posicion++;
+                    }
+                </div>
+            </div>
+
+            <!-- Estadísticas de Utilización -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-pie"></i> Estado de Canjes</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        var totalUtilizados = Model.Canjes.Count(c => c.Utilizado);
+                        var totalPendientes = Model.TotalCanjes - totalUtilizados;
+                        var porcentajeUtilizados = Model.TotalCanjes > 0 ? (double)totalUtilizados / Model.TotalCanjes * 100 : 0;
+                    }
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Utilizados:</span>
+                            <strong>@totalUtilizados</strong>
+                        </div>
+                        <div class="progress" style="height: 15px;">
+                            <div class="progress-bar bg-success" style="width: @porcentajeUtilizados.ToString("F1")%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Pendientes:</span>
+                            <strong>@totalPendientes</strong>
+                        </div>
+                        <div class="progress" style="height: 15px;">
+                            <div class="progress-bar bg-warning" style="width: @((100 - porcentajeUtilizados).ToString("F1"))%"></div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <small class="text-muted">
+                        <strong>@porcentajeUtilizados.ToString("F1")%</strong> de los canjes han sido utilizados
+                    </small>
+                </div>
+            </div>
+
+            <!-- Información Adicional -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Insights</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        var beneficioMasPopular = Model.EstadisticasPorBeneficio.Values.OrderByDescending(s => s.TotalCanjes).FirstOrDefault();
+                        var beneficioMasCaro = Model.EstadisticasPorBeneficio.Values.OrderByDescending(s => s.Beneficio?.PuntosRequeridos).FirstOrDefault();
+                        var beneficioMasBarato = Model.EstadisticasPorBeneficio.Values.OrderBy(s => s.Beneficio?.PuntosRequeridos).FirstOrDefault();
+                    }
+
+                    <div class="mb-2">
+                        <small class="text-muted">Más popular:</small>
+                        <br><strong>@beneficioMasPopular?.Beneficio?.Nombre</strong>
+                        <br><span class="badge bg-success">@beneficioMasPopular?.TotalCanjes canjes</span>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <small class="text-muted">Más costoso:</small>
+                        <br><strong>@beneficioMasCaro?.Beneficio?.Nombre</strong>
+                        <br><span class="badge bg-danger">@beneficioMasCaro?.Beneficio?.PuntosRequeridos pts</span>
+                    </div>
+                    <hr>
+                    <div>
+                        <small class="text-muted">Más accesible:</small>
+                        <br><strong>@beneficioMasBarato?.Beneficio?.Nombre</strong>
+                        <br><span class="badge bg-success">@beneficioMasBarato?.Beneficio?.PuntosRequeridos pts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>Sin datos disponibles</h4>
+        <p>No hay canjes registrados para mostrar estadísticas de beneficios.</p>
+        <div class="d-flex gap-2">
+            <a href="/Beneficios/Index" class="btn btn-primary">
+                <i class="fas fa-gift"></i> Ver Beneficios
+            </a>
+            <a href="/Beneficios/Canje" class="btn btn-success">
+                <i class="fas fa-exchange-alt"></i> Realizar Canje
+            </a>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}
+
+<style>
+    media print {
+        .btn-group, .navbar, .footer
+
+    {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+
+    .progress {
+        border: 1px solid #000 !important;
+    }
+
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(45deg, #007bff, #6610f2) !important;
+    }
+</style>
+
+<script>
+    // Inicializar tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>

@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistema de Reciclaje</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">
+                    <i class="fas fa-recycle me-2"></i>Sistema de Reciclaje
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 me-3">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-page="/Index">
+                                <i class="fas fa-home"></i> Inicio
+                            </a>
+                        </li>
+
+                        <!-- Menú para usuarios autenticados -->
+                        <li class="nav-item dropdown" id="auth-only">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-users"></i> Gestión
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Usuarios/Index">
+                                        <i class="fas fa-user"></i> Ciudadanos
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Materiales/Index">
+                                        <i class="fas fa-boxes"></i> Materiales
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/PuntosVerdes/Index">
+                                        <i class="fas fa-map-marker-alt"></i> Puntos Verdes
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Beneficios/Index">
+                                        <i class="fas fa-gift"></i> Beneficios
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item" id="auth-only-2">
+                            <a class="nav-link" asp-page="/RegistroReciclaje/Create">
+                                <i class="fas fa-plus-circle"></i> Registrar Reciclaje
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Beneficios/Canje">
+                                <i class="fas fa-exchange-alt"></i> Canjear Beneficios
+                            </a>
+                        </li>
+
+                        <!-- Solo para administradores -->
+                        <li class="nav-item dropdown" id="admin-only">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-chart-bar"></i> Reportes
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Reportes/Usuarios">
+                                        <i class="fas fa-chart-line"></i> Estadísticas de Usuarios
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Reportes/Materiales">
+                                        <i class="fas fa-chart-pie"></i> Materiales Reciclados
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Reportes/Beneficios">
+                                        <i class="fas fa-chart-area"></i> Canjes de Beneficios
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- Administración del Sistema -->
+                        <li class="nav-item dropdown" id="admin-system">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-cogs"></i> Admin Sistema
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" href="/Admin/SystemUsers">
+                                        <i class="fas fa-users-cog"></i> Usuarios del Sistema
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="/register.html" target="_blank">
+                                        <i class="fas fa-user-plus"></i> Crear Usuario Rápido
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <div class="navbar-nav">
+                        <!-- Para usuarios invitados -->
+                        <div class="nav-item" id="guest-only">
+                            <a class="nav-link btn btn-outline-light me-2" href="/login.html">
+                                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                            </a>
+                        </div>
+
+                        <!-- Para usuarios autenticados -->
+                        <div class="nav-item dropdown" id="user-menu">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                                <div id="currentUser">
+                                    <i class="fas fa-user"></i> Usuario
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Mi Cuenta</h6></li>
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="cambiarPassword()">
+                                        <i class="fas fa-key"></i> Cambiar Contraseña
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="showUserInfo()">
+                                        <i class="fas fa-info-circle"></i> Mi Información
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="AuthHelper.logout()">
+                                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container my-4">
+        <!-- Alerta para modo invitado -->
+        <div class="alert alert-info alert-dismissible fade show" id="guest-alert" style="display:none;" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Modo Invitado:</strong> Estás navegando como invitado.
+            <a href="/login.html" class="alert-link">Inicia sesión</a> para acceder a todas las funcionalidades.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        @RenderBody()
+    </main>
+
+    <footer class="bg-light border-top mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-recycle text-success"></i> Sistema de Reciclaje</h5>
+                    <p class="text-muted">
+                        Plataforma para la gestión integral de actividades de reciclaje,
+                        promoviendo el cuidado del medio ambiente mediante un sistema
+                        de incentivos y recompensas.
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <h6>Enlaces Útiles</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/Usuarios/Index" class="text-decoration-none">Usuarios</a></li>
+                        <li><a href="/PuntosVerdes/Index" class="text-decoration-none">Puntos Verdes</a></li>
+                        <li><a href="/Beneficios/Index" class="text-decoration-none">Beneficios</a></li>
+                        <li><a href="/Materiales/Index" class="text-decoration-none">Materiales</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Contacto</h6>
+                    <p class="text-muted mb-1">
+                        <i class="fas fa-envelope"></i> info@reciclaje.com
+                    </p>
+                    <p class="text-muted mb-1">
+                        <i class="fas fa-phone"></i> +591 4-123-4567
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-map-marker-alt"></i> Tarija, Bolivia
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center text-muted">
+                <small>&copy; 2025 - Sistema de Reciclaje - Desarrollado con ASP.NET Core</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/auth-helper.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        function showUserInfo() {
+            const info = `
+                Usuario: ${AuthHelper.getUserName()}
+                Rol: ${AuthHelper.getUserRole()}
+                ID: ${AuthHelper.getUserId()}
+                Token: ${AuthHelper.getToken() ? 'Presente' : 'No disponible'}
+            `;
+            alert(info);
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

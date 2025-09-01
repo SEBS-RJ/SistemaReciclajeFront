@@ -1,0 +1,284 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.REPORTES.MaterialesModel
+@{
+    ViewData["Title"] = "Reporte de Materiales Reciclados";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-pie"></i> Materiales Reciclados</h1>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+        <a href="/" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<!-- Resumen Global -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <i class="fas fa-weight fa-3x text-success mb-2"></i>
+                <h3>@Model.TotalKgGlobal.ToString("F2")</h3>
+                <p class="card-text">Total Kg Reciclados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <i class="fas fa-clipboard-list fa-3x text-primary mb-2"></i>
+                <h3>@Model.TotalRegistrosGlobal</h3>
+                <p class="card-text">Total Registros</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <i class="fas fa-star fa-3x text-warning mb-2"></i>
+                <h3>@Model.TotalPuntosGlobal.ToString("N0")</h3>
+                <p class="card-text">Puntos Generados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <i class="fas fa-boxes fa-3x text-info mb-2"></i>
+                <h3>@Model.Materiales.Count</h3>
+                <p class="card-text">Tipos de Material</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.EstadisticasPorMaterial?.Any() == true)
+{
+    <!-- Estadísticas Detalladas por Material -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5><i class="fas fa-table"></i> Estadísticas Detalladas por Material</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Material</th>
+                            <th>Puntos/Kg</th>
+                            <th>Total Kg</th>
+                            <th>% del Total</th>
+                            <th>Registros</th>
+                            <th>Usuarios</th>
+                            <th>Promedio Kg/Registro</th>
+                            <th>Puntos Generados</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var stat in Model.EstadisticasPorMaterial.Values.OrderByDescending(s => s.TotalKg))
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@stat.Material?.Nombre</strong>
+                                    @if (!string.IsNullOrEmpty(stat.Material?.Descripcion))
+                                    {
+                                        <br>
+                            
+                                        <small class="text-muted">@stat.Material.Descripcion</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@stat.Material?.PuntosPorKg pts/kg</span>
+                                </td>
+                                <td>
+                                    <strong>@stat.TotalKg.ToString("F2") kg</strong>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px; min-width: 80px;">
+                                        <div class="progress-bar bg-success"
+                                             style="width: @stat.PorcentajeDelTotal.ToString("F1")%"
+                                             data-bs-toggle="tooltip"
+                                             title="@stat.PorcentajeDelTotal.ToString("F1")%">
+                                            @stat.PorcentajeDelTotal.ToString("F1")%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@stat.TotalRegistros</td>
+                                <td>@stat.UsuariosUnicos</td>
+                                <td>@stat.PromedioKgPorRegistro.ToString("F2") kg</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">@stat.TotalPuntos pts</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico Visual de Distribución -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-bar"></i> Distribución por Material</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var stat in Model.EstadisticasPorMaterial.Values.OrderByDescending(s => s.TotalKg).Take(10))
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span><strong>@stat.Material?.Nombre</strong></span>
+                                <span>@stat.TotalKg.ToString("F1") kg (@stat.PorcentajeDelTotal.ToString("F1")%)</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-gradient"
+                                     style="width: @stat.PorcentajeDelTotal.ToString("F1")%;
+                                                    background: linear-gradient(45deg, #28a745, #20c997);">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Top Materiales -->
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-medal"></i> Top 5 Materiales</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        int posicion = 1;
+                    }
+                    @foreach (var stat in Model.EstadisticasPorMaterial.Values.OrderByDescending(s => s.TotalKg).Take(5))
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <div>
+                                @if (posicion == 1)
+                                {
+                                    <i class="fas fa-trophy text-warning me-1"></i>
+                                }
+                                else if (posicion == 2)
+                                {
+                                    <i class="fas fa-medal text-secondary me-1"></i>
+                                }
+                                else if (posicion == 3)
+                                {
+                                    <i class="fas fa-award text-info me-1"></i>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark me-1">@posicion</span>
+                                }
+                                <strong>@stat.Material?.Nombre</strong>
+                                <br><small class="text-muted">@stat.TotalRegistros registros</small>
+                            </div>
+                            <div class="text-end">
+                                <strong>@stat.TotalKg.ToString("F1") kg</strong>
+                                <br><small class="text-success">@stat.TotalPuntos pts</small>
+                            </div>
+                        </div>
+                        posicion++;
+                    }
+                </div>
+            </div>
+
+            <!-- Estadísticas Adicionales -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Información Adicional</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        var materialMasUsado = Model.EstadisticasPorMaterial.Values.OrderByDescending(s => s.TotalRegistros).FirstOrDefault();
+                        var materialMasKg = Model.EstadisticasPorMaterial.Values.OrderByDescending(s => s.TotalKg).FirstOrDefault();
+                        var materialMasPuntos = Model.EstadisticasPorMaterial.Values.OrderByDescending(s => s.TotalPuntos).FirstOrDefault();
+                        var promedioKgPorMaterial = Model.EstadisticasPorMaterial.Values.Any() ?
+                        Model.EstadisticasPorMaterial.Values.Average(s => s.TotalKg) : 0;
+                    }
+
+                    <div class="mb-2">
+                        <small class="text-muted">Más registrado:</small>
+                        <br><strong>@materialMasUsado?.Material?.Nombre</strong>
+                        <br><span class="badge bg-primary">@materialMasUsado?.TotalRegistros registros</span>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <small class="text-muted">Mayor cantidad:</small>
+                        <br><strong>@materialMasKg?.Material?.Nombre</strong>
+                        <br><span class="badge bg-success">@materialMasKg?.TotalKg.ToString("F1") kg</span>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <small class="text-muted">Más puntos generados:</small>
+                        <br><strong>@materialMasPuntos?.Material?.Nombre</strong>
+                        <br><span class="badge bg-warning text-dark">@materialMasPuntos?.TotalPuntos pts</span>
+                    </div>
+                    <hr>
+                    <div>
+                        <small class="text-muted">Promedio kg/material:</small>
+                        <br><strong>@promedioKgPorMaterial.ToString("F2") kg</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>Sin datos disponibles</h4>
+        <p>No hay registros de reciclaje para mostrar estadísticas de materiales.</p>
+        <a href="/RegistroReciclaje/Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Crear Primer Registro
+        </a>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}
+
+<style>
+    media print {
+        .btn-group, .navbar, .footer
+
+    {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+
+    .progress {
+        border: 1px solid #000 !important;
+    }
+
+    }
+
+    .progress-bar {
+        transition: width 0.3s ease;
+    }
+</style>
+
+<script>
+    // Inicializar tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>

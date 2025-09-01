@@ -1,0 +1,117 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.BENEFICIOS.CreateModel
+@{
+    ViewData["Title"] = "Nuevo Beneficio";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2><i class="fas fa-gift"></i> Agregar Nuevo Beneficio</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="form-group mb-3">
+                        <label for="Nombre" class="form-label">Nombre del Beneficio</label>
+                        <input asp-for="Beneficio.Nombre" class="form-control" placeholder="Ej: Descuento 20% en tienda, Cupón de almuerzo, etc." />
+                        <span asp-validation-for="Beneficio.Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="Descripcion" class="form-label">Descripción</label>
+                        <textarea asp-for="Beneficio.Descripcion" class="form-control" rows="3" placeholder="Describe los detalles del beneficio, condiciones, vigencia, etc."></textarea>
+                        <span asp-validation-for="Beneficio.Descripcion" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="PuntosRequeridos" class="form-label">Puntos Requeridos</label>
+                                <div class="input-group">
+                                    <input asp-for="Beneficio.PuntosRequeridos" class="form-control" type="number" min="1" max="10000" />
+                                    <span class="input-group-text">puntos</span>
+                                </div>
+                                <span asp-validation-for="Beneficio.PuntosRequeridos" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="TipoBeneficio" class="form-label">Tipo de Beneficio</label>
+                                <select asp-for="Beneficio.TipoBeneficio" class="form-select">
+                                    <option value="">Seleccionar tipo...</option>
+                                    <option value="Descuento">Descuento</option>
+                                    <option value="Cupón">Cupón</option>
+                                    <option value="Regalo">Regalo</option>
+                                    <option value="Experiencia">Experiencia</option>
+                                    <option value="Servicio">Servicio</option>
+                                    <option value="Producto">Producto</option>
+                                </select>
+                                <span asp-validation-for="Beneficio.TipoBeneficio" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Crear Beneficio
+                        </button>
+                        <a class="btn btn-secondary" asp-page="Index">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Sugerencias de Puntos</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Rangos recomendados según el tipo:</p>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Cupón simple</span>
+                        <span class="badge bg-success">50-100 pts</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Descuento 10%</span>
+                        <span class="badge bg-success">150-200 pts</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Descuento 20%</span>
+                        <span class="badge bg-warning">300-400 pts</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Regalo físico</span>
+                        <span class="badge bg-warning">500-800 pts</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Experiencia</span>
+                        <span class="badge bg-danger">1000+ pts</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6>Tips para Beneficios</h6>
+            </div>
+            <div class="card-body">
+                <ul class="text-muted small">
+                    <li>Sea específico en la descripción</li>
+                    <li>Incluya fechas de vigencia si aplica</li>
+                    <li>Mencione condiciones especiales</li>
+                    <li>Considere la demanda vs. oferta</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

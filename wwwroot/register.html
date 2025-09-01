@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registro - Sistema de Reciclaje</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        .register-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .register-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+        }
+        .register-header {
+            background: #28a745;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+        .register-body {
+            padding: 2rem;
+        }
+        .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        .btn-register {
+            background: #28a745;
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-register:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+        .back-link {
+            color: #28a745;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <i class="fas fa-user-plus fa-3x mb-3"></i>
+                <h3>Registro de Usuario</h3>
+                <p class="mb-0">Crear nueva cuenta</p>
+            </div>
+            <div class="register-body">
+                <div id="alertContainer"></div>
+                
+                <form id="registerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nombreUsuario" class="form-label">
+                                <i class="fas fa-user me-2"></i>Nombre Usuario
+                            </label>
+                            <input type="text" class="form-control" id="nombreUsuario" name="nombreUsuario" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="rol" class="form-label">
+                                <i class="fas fa-user-tag me-2"></i>Rol
+                            </label>
+                            <select class="form-select" id="rol" name="rol" required>
+                                <option value="2">Cajero</option>
+                                <option value="3">Supervisor</option>
+                                <option value="1">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="nombreCompleto" class="form-label">
+                            <i class="fas fa-id-card me-2"></i>Nombre Completo
+                        </label>
+                        <input type="text" class="form-control" id="nombreCompleto" name="nombreCompleto" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>Email
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Contraseña
+                            </label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirmPassword" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Confirmar
+                            </label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required minlength="6">
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-register text-white">
+                            <i class="fas fa-user-plus me-2"></i>Crear Usuario
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center">
+                    <a href="login.html" class="back-link">
+                        <i class="fas fa-arrow-left me-1"></i>
+                        Volver al Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showAlert('Las contraseñas no coinciden', 'danger');
+                return;
+            }
+            
+            const formData = {
+                nombreUsuario: document.getElementById('nombreUsuario').value,
+                nombreCompleto: document.getElementById('nombreCompleto').value,
+                email: document.getElementById('email').value,
+                password: password,
+                rol: parseInt(document.getElementById('rol').value)
+            };
+            
+            try {
+                const response = await fetch('https://localhost:7211/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    showAlert('Usuario registrado exitosamente', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    const error = await response.text();
+                    showAlert('Error: ' + error, 'danger');
+                }
+            } catch (error) {
+                showAlert('Error de conexión con el servidor', 'danger');
+            }
+        });
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.BENEFICIOS.IndexModel
+@{
+    ViewData["Title"] = "Beneficios";
+}
+
+<div class="navbar-collapse collapse d-sm-inline-flex justify-content-between mb-3">
+    <ul class="navbar-nav flex-grow-1">
+        <li class="nav-item">
+            <a class="nav-link btn btn-primary text-white me-2" asp-area="" asp-page="/Beneficios/Create">
+                <i class="fas fa-plus"></i> Nuevo Beneficio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link btn btn-success text-white" asp-area="" asp-page="/Beneficios/Canje">
+                <i class="fas fa-exchange-alt"></i> Realizar Canje
+            </a>
+        </li>
+    </ul>
+</div>
+
+@if (Model.Beneficios == null || !Model.Beneficios.Any())
+{
+    <div class="alert alert-info">
+        <h3>No hay beneficios disponibles</h3>
+        <p>Agregue beneficios para que los usuarios puedan canjear sus puntos.</p>
+    </div>
+}
+else
+{
+    <h1>Catálogo de Beneficios</h1>
+    <p class="text-muted">Total de beneficios: @Model.Beneficios.Count</p>
+
+    <div class="row">
+        @foreach (var beneficio in Model.Beneficios)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">@beneficio.Nombre</h5>
+                        <span class="badge bg-light text-dark">@beneficio.PuntosRequeridos pts</span>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(beneficio.Descripcion))
+                        {
+                            <p class="card-text">@beneficio.Descripcion</p>
+                        }
+                        else
+                        {
+                            <p class="card-text text-muted">Sin descripción</p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(beneficio.TipoBeneficio))
+                        {
+                            <div class="mb-2">
+                                <span class="badge bg-info">@beneficio.TipoBeneficio</span>
+                            </div>
+                        }
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong class="text-success">@beneficio.PuntosRequeridos puntos</strong>
+                                <small class="text-muted">ID: @beneficio.Id</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/Beneficios/Canje?beneficioId=@beneficio.Id" class="btn btn-success btn-sm w-100">
+                            <i class="fas fa-gift"></i> Canjear Ahora
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}

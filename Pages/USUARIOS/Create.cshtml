@@ -1,0 +1,80 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.USUARIOS.CreateModel
+@{
+    ViewData["Title"] = "Nuevo Usuario";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>Registrar Nuevo Usuario</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label for="NombreCompleto" class="form-label">Nombre Completo</label>
+                                <input asp-for="Usuario.NombreCompleto" class="form-control" placeholder="Ingrese el nombre completo" />
+                                <span asp-validation-for="Usuario.NombreCompleto" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Email" class="form-label">Email</label>
+                                <input asp-for="Usuario.Email" class="form-control" type="email" placeholder="ejemplo@correo.com" />
+                                <span asp-validation-for="Usuario.Email" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Telefono" class="form-label">Teléfono</label>
+                                <input asp-for="Usuario.Telefono" class="form-control" placeholder="+591 XXXXXXXX" />
+                                <span asp-validation-for="Usuario.Telefono" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="Direccion" class="form-label">Dirección</label>
+                        <textarea asp-for="Usuario.Direccion" class="form-control" rows="3" placeholder="Ingrese la dirección completa"></textarea>
+                        <span asp-validation-for="Usuario.Direccion" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Registrar Usuario
+                        </button>
+                        <a class="btn btn-secondary" asp-page="Index">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Información</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Los usuarios registrados pueden:</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Registrar materiales reciclados</li>
+                    <li><i class="fas fa-check text-success"></i> Acumular puntos</li>
+                    <li><i class="fas fa-check text-success"></i> Canjear beneficios</li>
+                    <li><i class="fas fa-check text-success"></i> Ver historial de reciclaje</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

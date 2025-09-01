@@ -1,0 +1,178 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.REGISTRORECICLAJE.CreateModel
+@{
+    ViewData["Title"] = "Registrar Reciclaje";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h2><i class="fas fa-recycle"></i> Registrar Actividad de Reciclaje</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Id_Usuario" class="form-label">Usuario</label>
+                                <select asp-for="Registro.Id_Usuario" class="form-select">
+                                    <option value="">Seleccionar usuario...</option>
+                                    @if (Model.Usuarios != null)
+                                    {
+                                        @foreach (var usuario in Model.Usuarios)
+                                        {
+                                            <option value="@usuario.Id">@usuario.NombreCompleto - @usuario.PuntosAcumulados pts</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="Registro.Id_Usuario" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Fecha" class="form-label">Fecha</label>
+                                <input asp-for="Registro.Fecha" class="form-control" type="date" />
+                                <span asp-validation-for="Registro.Fecha" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Id_Material" class="form-label">Material Reciclado</label>
+                                <select asp-for="Registro.Id_Material" class="form-select" onchange="actualizarPuntos()">
+                                    <option value="">Seleccionar material...</option>
+                                    @if (Model.Materiales != null)
+                                    {
+                                        @foreach (var material in Model.Materiales)
+                                        {
+                                            <option value="@material.Id" data-puntos="@material.PuntosPorKg">@material.Nombre - @material.PuntosPorKg pts/kg</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="Registro.Id_Material" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Id_PuntoVerde" class="form-label">Punto Verde</label>
+                                <select asp-for="Registro.Id_PuntoVerde" class="form-select">
+                                    <option value="">Seleccionar punto verde...</option>
+                                    @if (Model.PuntosVerdes != null)
+                                    {
+                                        @foreach (var punto in Model.PuntosVerdes)
+                                        {
+                                            <option value="@punto.Id">@punto.Nombre - @punto.Direccion</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="Registro.Id_PuntoVerde" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="CantidadKg" class="form-label">Cantidad (Kg)</label>
+                                <input asp-for="Registro.CantidadKg" class="form-control" step="0.1" min="0.1" max="1000" placeholder="0.0" onchange="actualizarPuntos()" />
+                                <span asp-validation-for="Registro.CantidadKg" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Puntos a Obtener</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-light" id="puntosCalculados" readonly placeholder="0 puntos" />
+                                    <span class="input-group-text">pts</span>
+                                </div>
+                                <small class="text-muted">Se calculan automáticamente</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Registrar Reciclaje
+                        </button>
+                        <a class="btn btn-secondary" asp-page="/Index">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Información del Registro</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Al registrar materiales reciclados:</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Los puntos se calculan automáticamente</li>
+                    <li><i class="fas fa-check text-success"></i> Se suman al total del usuario</li>
+                    <li><i class="fas fa-check text-success"></i> Quedan registrados permanentemente</li>
+                </ul>
+                <hr>
+                <h6>Consejos:</h6>
+                <ul class="text-muted small">
+                    <li>Pese los materiales por separado</li>
+                    <li>Registre cada tipo de material individualmente</li>
+                    <li>Verifique la fecha antes de guardar</li>
+                </ul>
+            </div>
+        </div>
+
+        @if (Model.Usuarios?.Any() == true)
+        {
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6>Top Usuarios</h6>
+                </div>
+                <div class="card-body">
+                    @foreach (var usuario in Model.Usuarios.OrderByDescending(u => u.PuntosAcumulados).Take(3))
+                    {
+                        <div class="d-flex justify-content-between border-bottom pb-1 mb-1">
+                            <small>@usuario.NombreCompleto</small>
+                            <small class="badge bg-success">@usuario.PuntosAcumulados pts</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function actualizarPuntos() {
+        const materialSelect = document.getElementById('Registro_Id_Material');
+        const cantidadInput = document.getElementById('Registro_CantidadKg');
+        const puntosInput = document.getElementById('puntosCalculados');
+
+        if (materialSelect.value && cantidadInput.value) {
+            const puntosPorKg = materialSelect.options[materialSelect.selectedIndex].getAttribute('data-puntos');
+            const cantidad = parseFloat(cantidadInput.value);
+            const puntosTotal = Math.floor(cantidad * parseInt(puntosPorKg));
+            puntosInput.value = puntosTotal + ' puntos';
+        } else {
+            puntosInput.value = '0 puntos';
+        }
+    }
+
+    // Establecer fecha actual por defecto
+    document.addEventListener('DOMContentLoaded', function() {
+        const fechaInput = document.getElementById('Registro_Fecha');
+        if (fechaInput && !fechaInput.value) {
+            const today = new Date().toISOString().split('T')[0];
+            fechaInput.value = today;
+        }
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

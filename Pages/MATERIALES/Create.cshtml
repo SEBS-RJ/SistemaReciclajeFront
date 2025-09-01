@@ -1,0 +1,81 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.MATERIALES.CreateModel
+@{
+    ViewData["Title"] = "Nuevo Material";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>Agregar Nuevo Material Reciclable</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="form-group mb-3">
+                        <label for="Nombre" class="form-label">Nombre del Material</label>
+                        <input asp-for="Material.Nombre" class="form-control" placeholder="Ej: Plástico PET, Papel, Vidrio, etc." />
+                        <span asp-validation-for="Material.Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="Descripcion" class="form-label">Descripción</label>
+                        <textarea asp-for="Material.Descripcion" class="form-control" rows="3" placeholder="Descripción opcional del material"></textarea>
+                        <span asp-validation-for="Material.Descripcion" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="PuntosPorKg" class="form-label">Puntos por Kilogramo</label>
+                        <div class="input-group">
+                            <input asp-for="Material.PuntosPorKg" class="form-control" type="number" min="1" max="100" />
+                            <span class="input-group-text">puntos/kg</span>
+                        </div>
+                        <span asp-validation-for="Material.PuntosPorKg" class="text-danger"></span>
+                        <div class="form-text">Cantidad de puntos que recibirá el usuario por cada kilogramo de este material</div>
+                    </div>
+
+                    <div class="form-group d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Crear Material
+                        </button>
+                        <a class="btn btn-secondary" asp-page="Index">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Sugerencias de Puntos</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Papel/Cartón</span>
+                        <span class="badge bg-info">5-10 pts/kg</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Plástico PET</span>
+                        <span class="badge bg-info">10-15 pts/kg</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Vidrio</span>
+                        <span class="badge bg-info">8-12 pts/kg</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Metal</span>
+                        <span class="badge bg-info">15-25 pts/kg</span>
+                    </li>
+                </ul>
+                <small class="text-muted mt-2 d-block">Valores sugeridos basados en dificultad de procesamiento</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

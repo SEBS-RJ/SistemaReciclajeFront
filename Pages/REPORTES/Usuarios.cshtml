@@ -1,0 +1,232 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.REPORTES.UsuariosModel
+@{
+    ViewData["Title"] = "Estadísticas de Usuarios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-line"></i> Estadísticas de Usuarios</h1>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+        <a href="/" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<!-- Resumen General -->
+<div class="row mb-4">
+    <div class="col-md-2 mb-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h4>@Model.TotalUsuarios</h4>
+                <small class="text-muted">Total Usuarios</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <i class="fas fa-user-check fa-2x text-success mb-2"></i>
+                <h4>@Model.UsuariosActivos</h4>
+                <small class="text-muted">Usuarios Activos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <i class="fas fa-weight fa-2x text-warning mb-2"></i>
+                <h4>@Model.TotalKgReciclados.ToString("F1")</h4>
+                <small class="text-muted">Kg Reciclados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <i class="fas fa-star fa-2x text-info mb-2"></i>
+                <h4>@Model.TotalPuntosGenerados.ToString("N0")</h4>
+                <small class="text-muted">Puntos Generados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="card text-center border-secondary">
+            <div class="card-body">
+                <i class="fas fa-balance-scale fa-2x text-secondary mb-2"></i>
+                <h4>@Model.PromedioKgPorUsuario.ToString("F1")</h4>
+                <small class="text-muted">Promedio Kg/Usuario</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="card text-center border-dark">
+            <div class="card-body">
+                <i class="fas fa-trophy fa-2x text-dark mb-2"></i>
+                <h4>@Model.PromedioPuntosPorUsuario.ToString("F0")</h4>
+                <small class="text-muted">Promedio Pts/Usuario</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ranking de Usuarios -->
+@if (Model.Usuarios?.Any() == true)
+{
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-medal"></i> Ranking de Usuarios por Puntos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Posición</th>
+                                    <th>Usuario</th>
+                                    <th>Email</th>
+                                    <th>Puntos Acumulados</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int posicion = 1;
+                                }
+                                @foreach (var usuario in Model.Usuarios.OrderByDescending(u => u.PuntosAcumulados))
+                                {
+                                    var esActivo = Model.TodosRegistros.Any(r => r.Id_Usuario == usuario.Id);
+                                    <tr class="@(posicion <= 3 ? "table-warning" : "")">
+                                        <td>
+                                            @if (posicion == 1)
+                                            {
+                                                <i class="fas fa-trophy text-warning"></i>
+                                            }
+                                            else if (posicion == 2)
+                                            {
+                                                <i class="fas fa-medal text-secondary"></i>
+                                            }
+                                            else if (posicion == 3)
+                                            {
+                                                <i class="fas fa-award text-info"></i>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-dark">@posicion</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <strong>@usuario.NombreCompleto</strong>
+                                            <br><small class="text-muted">Registro: @usuario.FechaRegistro.ToString("dd/MM/yyyy")</small>
+                                        </td>
+                                        <td>@usuario.Email</td>
+                                        <td>
+                                            <span class="badge bg-success fs-6">@usuario.PuntosAcumulados pts</span>
+                                        </td>
+                                        <td>
+                                            @if (esActivo)
+                                            {
+                                                <span class="badge bg-success">Activo</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Sin actividad</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    posicion++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Top 5 Usuarios -->
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-crown"></i> Top 5 Usuarios</h6>
+                </div>
+                <div class="card-body">
+                    @foreach (var usuario in Model.Usuarios.OrderByDescending(u => u.PuntosAcumulados).Take(5))
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <div>
+                                <strong>@usuario.NombreCompleto</strong>
+                                <br><small class="text-muted">@usuario.Email</small>
+                            </div>
+                            <span class="badge bg-success">@usuario.PuntosAcumulados pts</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Distribución de Usuarios -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-pie"></i> Distribución</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        var usuariosConPuntos = Model.Usuarios.Count(u => u.PuntosAcumulados > 0);
+                        var usuariosSinPuntos = Model.TotalUsuarios - usuariosConPuntos;
+                        var porcentajeActivos = Model.TotalUsuarios > 0 ? (double)usuariosConPuntos / Model.TotalUsuarios * 100 : 0;
+                    }
+                    <div class="mb-2">
+                        <small>Usuarios con puntos: <strong>@usuariosConPuntos</strong></small>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" style="width: @porcentajeActivos.ToString("F1")%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <small>Usuarios sin puntos: <strong>@usuariosSinPuntos</strong></small>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-secondary" style="width: @((100 - porcentajeActivos).ToString("F1"))%"></div>
+                        </div>
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        <strong>@porcentajeActivos.ToString("F1")%</strong> de usuarios han obtenido puntos
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>Sin datos disponibles</h4>
+        <p>No hay usuarios registrados en el sistema para mostrar estadísticas.</p>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ViewData["ErrorMessage"]?.ToString()))
+{
+    <div class="alert alert-danger">
+        @ViewData["ErrorMessage"]
+    </div>
+}
+
+<style>
+    media print {
+        .btn-group, .navbar, .footer
+
+    {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+
+    }
+</style>

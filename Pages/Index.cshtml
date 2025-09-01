@@ -1,0 +1,189 @@
+﻿@page
+@model SistemaReciclajeFront.Pages.IndexModel
+@{
+    ViewData["Title"] = "Panel Principal - Sistema de Reciclaje";
+}
+
+<div class="hero-section bg-success text-white p-5 rounded mb-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold">
+                    <i class="fas fa-recycle me-3"></i>
+                    Sistema de Gestión de Reciclaje
+                </h1>
+                <p class="lead">
+                    Plataforma integral para la gestión de puntos verdes, registro de materiales reciclados
+                    y sistema de recompensas por contribuir al cuidado del medio ambiente.
+                </p>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-leaf fa-5x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Estadísticas Generales -->
+    <div class="col-md-3 mb-4">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h3 class="card-title">@Model.TotalUsuarios</h3>
+                <p class="card-text">Usuarios Registrados</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <i class="fas fa-map-marker-alt fa-3x text-success mb-3"></i>
+                <h3 class="card-title">@Model.TotalPuntosVerdes</h3>
+                <p class="card-text">Puntos Verdes</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <i class="fas fa-boxes fa-3x text-warning mb-3"></i>
+                <h3 class="card-title">@Model.TotalMateriales</h3>
+                <p class="card-text">Tipos de Material</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <i class="fas fa-gift fa-3x text-info mb-3"></i>
+                <h3 class="card-title">@Model.TotalBeneficios</h3>
+                <p class="card-text">Beneficios Disponibles</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Acciones Principales -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-tasks"></i> Acciones Principales</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <a href="/RegistroReciclaje/Create" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Registrar Reciclaje
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/Beneficios/Canje" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-exchange-alt me-2"></i>
+                            Canjear Beneficios
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/Usuarios/Create" class="btn btn-info btn-lg w-100">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Nuevo Usuario
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/PuntosVerdes/Index" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-map me-2"></i>
+                            Ver Puntos Verdes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del Sistema -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <h6>¿Cómo funciona?</h6>
+                <ol class="text-muted">
+                    <li>Los usuarios se registran en el sistema</li>
+                    <li>Localizan puntos verdes cercanos</li>
+                    <li>Registran materiales reciclados</li>
+                    <li>Acumulan puntos por cada kilogramo</li>
+                    <li>Canjean puntos por beneficios</li>
+                </ol>
+
+                <hr>
+
+                <h6>Beneficios del Reciclaje:</h6>
+                <ul class="text-muted small">
+                    <li>Reducción de residuos</li>
+                    <li>Conservación de recursos</li>
+                    <li>Recompensas por participar</li>
+                    <li>Impacto ambiental positivo</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actividad Reciente (si hay datos) -->
+@if (Model.UsuariosTop?.Any() == true)
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-trophy"></i> Top Usuarios por Puntos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @for (int i = 0; i < Model.UsuariosTop.Take(3).Count(); i++)
+                        {
+                            var usuario = Model.UsuariosTop.Skip(i).First();
+                            <div class="col-md-4">
+                                <div class="card border-warning">
+                                    <div class="card-body text-center">
+                                        <div class="mb-2">
+                                            @if (i == 0)
+                                            {
+                                                <i class="fas fa-trophy text-warning fa-2x"></i>
+                                            }
+                                            else if (i == 1)
+                                            {
+                                                <i class="fas fa-medal text-secondary fa-2x"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-award text-info fa-2x"></i>
+                                            }
+                                        </div>
+                                        <h6>@usuario.NombreCompleto</h6>
+                                        <span class="badge bg-success">@usuario.PuntosAcumulados puntos</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}

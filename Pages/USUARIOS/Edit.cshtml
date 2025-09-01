@@ -1,0 +1,92 @@
+﻿@page "/Usuarios/Edit/{id:int}"
+@model SistemaReciclajeFront.Pages.USUARIOS.EditModel
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h2><i class="fas fa-edit"></i> Editar Usuario</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" asp-for="Usuario.Id" />
+                    <input type="hidden" asp-for="Usuario.FechaRegistro" />
+                    <input type="hidden" asp-for="Usuario.PuntosAcumulados" />
+
+                    <div class="alert alert-info">
+                        <strong>Usuario ID:</strong> @Model.Usuario.Id |
+                        <strong>Puntos:</strong> @Model.Usuario.PuntosAcumulados |
+                        <strong>Registrado:</strong> @Model.Usuario.FechaRegistro.ToString("dd/MM/yyyy")
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label for="NombreCompleto" class="form-label">Nombre Completo</label>
+                                <input asp-for="Usuario.NombreCompleto" class="form-control" />
+                                <span asp-validation-for="Usuario.NombreCompleto" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Email" class="form-label">Email</label>
+                                <input asp-for="Usuario.Email" class="form-control" type="email" />
+                                <span asp-validation-for="Usuario.Email" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="Telefono" class="form-label">Teléfono</label>
+                                <input asp-for="Usuario.Telefono" class="form-control" />
+                                <span asp-validation-for="Usuario.Telefono" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="Direccion" class="form-label">Dirección</label>
+                        <textarea asp-for="Usuario.Direccion" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Usuario.Direccion" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Actualizar Usuario
+                        </button>
+                        <a class="btn btn-secondary" asp-page="Index">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Información</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Nota:</strong> Los puntos acumulados y la fecha de registro no se pueden modificar.</p>
+                <hr>
+                <p class="text-muted">Campos editables:</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Nombre completo</li>
+                    <li><i class="fas fa-check text-success"></i> Email</li>
+                    <li><i class="fas fa-check text-success"></i> Teléfono</li>
+                    <li><i class="fas fa-check text-success"></i> Dirección</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
